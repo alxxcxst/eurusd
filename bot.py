@@ -288,8 +288,18 @@ def run_strategy_engine():
         time.sleep(20)
 
 
+# Arranca el motor tanto si se ejecuta con Python directo como con Gunicorn
+_engine_started = False
+
+def start_background_engine():
+    global _engine_started
+    if not _engine_started:
+        _engine_started = True
+        t = threading.Thread(target=run_strategy_engine, daemon=True)
+        t.start()
+
+start_background_engine()
+
 if __name__ == "__main__":
-    t = threading.Thread(target=run_strategy_engine, daemon=True)
-    t.start()
     port = int(os.environ.get("PORT", 10000))
     app.run(host="0.0.0.0", port=port)
